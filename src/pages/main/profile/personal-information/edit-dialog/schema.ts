@@ -7,7 +7,7 @@ export const personalInfoSchema = z.object({
     .string()
     .trim()
     .min(1, "Email is required")
-    .email("Please enter a valid email address"),
+    .pipe(z.email("Please enter a valid email address")),
   phone: z.string().trim().min(1, "Phone number is required"),
   bio: z.string(),
   facebook: z.string(),
