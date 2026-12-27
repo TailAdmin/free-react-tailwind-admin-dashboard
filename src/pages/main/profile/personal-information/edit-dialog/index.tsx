@@ -11,12 +11,14 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
+import { useAuth } from "@/contexts/auth-context";
 import { useForm } from "react-hook-form";
 import type { PersonalInfo } from "../types";
 import AvatarUploadSection from "./avatar-upload-section";
 import PersonalDetailsFields from "./personal-details-fields";
 import { personalInfoSchema, type PersonalInfoFormData } from "./schema";
 import SocialLinksFields from "./social-links-fields";
+import { supabase } from "@/lib/supabase";
 
 interface EditPersonalInfoDialogProps {
   isOpen: boolean;
@@ -31,6 +33,9 @@ export default function EditPersonalInfoDialog({
   initialData,
   onSave,
 }: EditPersonalInfoDialogProps) {
+  const { refreshProfile } = useAuth();
+
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarFileUrl, setAvatarFileUrl] = useState<string | null>(null);
 
   const previewAvatarUrl =
@@ -64,12 +69,61 @@ export default function EditPersonalInfoDialog({
     onOpenChange(open);
   };
 
-  const onSubmit = (formData: PersonalInfoFormData) => {
+  const onSubmit = async (formData: PersonalInfoFormData) => {
+  try {
     const updatedFullName =
       `${formData.firstName.trim()} ${formData.lastName.trim()}`.trim();
+
+    const { data: { user }, error: userError } =
+      await supabase.auth.getUser();
+
+    if (userError || !user) {
+      throw new Error("Unable to identify the logged-in user.");
+    }
+
+    let uploadedAvatarUrl: string | null = null;
+
+    // Upload new avatar if a file was selected
+    if (avatarFile) {
+      const fileExtension = avatarFile.name.split(".").pop() || "jpg";
+      const filePath = `${user.id}/${Date.now()}.${fileExtension}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from("avatars")
+        .upload(filePath, avatarFile, {
+          contentType: avatarFile.type,
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { data } = supabase.storage
+        .from("avatars")
+        .getPublicUrl(filePath);
+
+      uploadedAvatarUrl = data.publicUrl;
+    }
+
+    const profileUpdate: {
+      full_name: string;
+      avatar_url?: string;
+    } = {
+      full_name: updatedFullName || initialData.fullName,
+    };
+
+    if (uploadedAvatarUrl) {
+      profileUpdate.avatar_url = uploadedAvatarUrl;
+    }
+
+    const { error: updateError } = await supabase
+      .from("profiles")
+      .update(profileUpdate)
+      .eq("id", user.id);
+
+    if (updateError) throw updateError;
+
     onSave({
       ...initialData,
-      avatarUrl: previewAvatarUrl,
+      avatarUrl: uploadedAvatarUrl || previewAvatarUrl,
       fullName: updatedFullName || initialData.fullName,
       firstName: formData.firstName.trim(),
       lastName: formData.lastName.trim(),
@@ -83,8 +137,14 @@ export default function EditPersonalInfoDialog({
         instagram: formData.instagram?.trim() ?? "",
       },
     });
+
+    await refreshProfile();
     handleOpenChange(false);
-  };
+  } catch (error) {
+    console.error("Profile update error:", error);
+    window.alert("Unable to update profile. Please try again.");
+  }
+};
 
   const initialLetter = initialData.firstName?.trim()
     ? initialData.firstName.trim()[0].toUpperCase()
@@ -113,8 +173,11 @@ export default function EditPersonalInfoDialog({
                 previewAvatarUrl={previewAvatarUrl}
                 fullName={initialData.fullName}
                 fallbackLetter={initialLetter}
-                onAvatarChange={setAvatarFileUrl}
-              />
+                onAvatarChange={(file, previewUrl) => {
+                  setAvatarFile(file);
+                  setAvatarFileUrl(previewUrl);
+               }}
+             />
 
               <PersonalDetailsFields register={register} errors={errors} />
 

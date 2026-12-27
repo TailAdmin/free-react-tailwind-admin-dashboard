@@ -25,14 +25,14 @@ export interface CalendarEventModalProps {
   initialStartDate?: string;
   initialEndDate?: string;
   onSave: (data: EventFormData) => void;
+  onDelete?: (event: CalendarEvent) => void;
+  canDelete?: boolean;
 }
 
 const EVENT_COLORS = [
-  "Primary",
   "Danger",
   "Success",
   "Warning",
-  "Info",
 ] as const;
 
 export default function CalendarEventModal({
@@ -42,12 +42,14 @@ export default function CalendarEventModal({
   selectedEvent,
   initialStartDate = "",
   initialEndDate = "",
-  onSave,
+    onSave,
+  onDelete,
+  canDelete = false,
 }: CalendarEventModalProps) {
   const [eventTitle, setEventTitle] = useState("");
   const [eventStartDate, setEventStartDate] = useState("");
   const [eventEndDate, setEventEndDate] = useState("");
-  const [eventLevel, setEventLevel] = useState("Primary");
+  const [eventLevel, setEventLevel] = useState("Success");
 
   const startDateInputRef = useRef<HTMLInputElement>(null);
   const endDateInputRef = useRef<HTMLInputElement>(null);
@@ -89,12 +91,12 @@ export default function CalendarEventModal({
             : "";
       setEventStartDate(startStr);
       setEventEndDate(endStr || startStr);
-      setEventLevel(selectedEvent.extendedProps?.calendar || "Primary");
+      setEventLevel(selectedEvent.extendedProps?.calendar || "Success");
     } else {
       setEventTitle("");
       setEventStartDate(initialStartDate);
       setEventEndDate(initialEndDate || initialStartDate);
-      setEventLevel("Primary");
+      setEventLevel("Success");
     }
   }
 
@@ -129,7 +131,7 @@ export default function CalendarEventModal({
           dateFormat: "Y-m-d",
           defaultDate: initialDatesRef.current.eventStartDate || undefined,
           monthSelectorType: "static",
-          static: true,
+          static: false,
           clickOpens: true,
           prevArrow: prevArrowSvg,
           nextArrow: nextArrowSvg,
@@ -145,7 +147,7 @@ export default function CalendarEventModal({
           dateFormat: "Y-m-d",
           defaultDate: initialDatesRef.current.eventEndDate || undefined,
           monthSelectorType: "static",
-          static: true,
+          static: false,
           clickOpens: true,
           prevArrow: prevArrowSvg,
           nextArrow: nextArrowSvg,
@@ -203,7 +205,17 @@ export default function CalendarEventModal({
     onOpenChange?.(false);
     onClose?.();
   };
+const handleDelete = () => {
+  if (!selectedEvent || !onDelete) return;
 
+  const confirmed = window.confirm(
+    "Are you sure you want to delete this event?"
+  );
+
+  if (confirmed) {
+    onDelete(selectedEvent);
+  }
+};
   return (
     <Dialog
       open={isOpen}
@@ -218,14 +230,14 @@ export default function CalendarEventModal({
         showCloseButton={false}
         className="overflow-visible border-none bg-transparent p-0 shadow-none sm:max-w-175"
       >
-        <Card className="relative w-full rounded-3xl border border-gray-200 bg-white p-6 shadow-theme-lg sm:p-11 dark:border-gray-800 dark:bg-[#1E2635]">
+        <Card className="relative w-full rounded-3xl border border-cyan-300/20 bg-gradient-to-br from-[#123453] via-[#0B2542] to-[#071A33] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.5)] backdrop-blur-2xl sm:p-11">
           {/* Top-end circular close button (Figma large design) */}
           <DialogClose
             render={
               <Button
                 variant="ghost"
                 size="icon-lg"
-                className="absolute inset-e-6 top-6 hidden size-11 rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-800 sm:flex dark:bg-gray-800 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white"
+                className="absolute inset-e-6 top-6 hidden size-11 rounded-full border border-cyan-300/20 bg-cyan-400/5 text-cyan-200 transition-all hover:border-cyan-300/50 hover:bg-cyan-400/15 hover:text-cyan-100 sm:flex"
               >
                 <CloseIcon className="size-6" />
                 <span className="sr-only">Close</span>
@@ -234,15 +246,15 @@ export default function CalendarEventModal({
           />
 
           {/* Title and subtitle */}
-          <div className="flex flex-col gap-2">
-            <DialogTitle className="text-title-lg leading-8 font-semibold text-gray-800 sm:text-2xl dark:text-white/90">
-              Add / Edit Event
-            </DialogTitle>
-            <DialogDescription className="text-sm leading-5 font-normal text-gray-500 dark:text-gray-400">
-              Plan your next big moment: schedule or edit an event to stay on
-              track
-            </DialogDescription>
-          </div>
+            <div className="flex flex-col gap-2">
+              <DialogTitle className="text-title-lg leading-8 font-semibold text-cyan-100 sm:text-2xl">
+              </DialogTitle>
+
+              <DialogDescription className="text-sm leading-5 font-normal text-cyan-100/60">
+                Plan your next big moment: schedule or edit an event to stay on
+                track
+              </DialogDescription>
+            </div>
 
           {/* Form fields */}
           <form
@@ -253,21 +265,23 @@ export default function CalendarEventModal({
             <div>
               <Label
                 htmlFor="event-title"
-                className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300"
+                className="mb-1.5 block text-sm font-medium text-cyan-100/85"
               >
                 Event Title
               </Label>
-              <Input
-                id="event-title"
-                value={eventTitle}
-                onChange={(e) => setEventTitle(e.target.value)}
-                className="h-11 rounded-[10px]"
-              />
-            </div>
+              
+                <Input
+                  id="event-title"
+                  value={eventTitle}
+                  onChange={(e) => setEventTitle(e.target.value)}
+                  className="h-11 rounded-[10px] border-cyan-300/20 bg-[#071A33]/70 text-cyan-50 placeholder:text-cyan-100/35 transition-all focus-visible:border-cyan-300/50 focus-visible:ring-cyan-400/30"
+                />
+
+                </div>
 
             {/* Event Color */}
             <div>
-              <Label className="mb-3 block text-sm font-medium text-gray-700 sm:mb-4 dark:text-gray-300">
+              <Label className="mb-3 block text-sm font-medium text-cyan-100/85 sm:mb-4">
                 Event Color
               </Label>
               <RadioGroup
@@ -275,20 +289,41 @@ export default function CalendarEventModal({
                 onValueChange={(val) => setEventLevel(val)}
                 className="flex flex-wrap items-center gap-4 sm:gap-5"
               >
-                {EVENT_COLORS.map((color) => (
+                {EVENT_COLORS.map((color) => {
+                const colorLabels = {
+                  Danger: "Urgent",
+                  Success: "Routine",
+                  Warning: "Medium",
+                } as const;
+
+                return (
                   <div key={color} className="flex items-center gap-2">
                     <RadioGroupItem
                       value={color}
                       id={`modal-color-${color.toLowerCase()}`}
+                      className={`border-2 transition-all ${
+                        color === "Danger"
+                          ? "border-red-400/50 text-red-400 data-[state=checked]:border-red-400 data-[state=checked]:bg-red-400/15"
+                          : color === "Success"
+                            ? "border-emerald-400/50 text-emerald-400 data-[state=checked]:border-emerald-400 data-[state=checked]:bg-emerald-400/15"
+                            : "border-amber-400/50 text-amber-400 data-[state=checked]:border-amber-400 data-[state=checked]:bg-amber-400/15"
+                      }`}
                     />
                     <Label
                       htmlFor={`modal-color-${color.toLowerCase()}`}
-                      className="cursor-pointer text-sm font-normal text-gray-700 dark:text-gray-400"
-                    >
-                      {color}
+                      className={`cursor-pointer text-sm font-medium transition-colors ${
+                        color === "Danger"
+                          ? "text-red-300 hover:text-red-200"
+                          : color === "Success"
+                            ? "text-emerald-300 hover:text-emerald-200"
+                            : "text-amber-300 hover:text-amber-200"
+                      }`}
+                   >
+                      {colorLabels[color]}
                     </Label>
                   </div>
-                ))}
+                );
+              })}
               </RadioGroup>
             </div>
 
@@ -296,7 +331,7 @@ export default function CalendarEventModal({
             <div>
               <Label
                 htmlFor="event-start-date"
-                className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300"
+                className="mb-1.5 block text-sm font-medium text-cyan-100/85"
               >
                 Enter Start Date
               </Label>
@@ -306,41 +341,54 @@ export default function CalendarEventModal({
                 placeholder="dd/mm/yyyy"
                 value={eventStartDate}
                 onChange={(e) => setEventStartDate(e.target.value)}
-                className="h-11 rounded-[10px]"
+                className="h-11 rounded-[10px] border-cyan-300/20 bg-[#071A33]/70 text-cyan-50 placeholder:text-cyan-100/35 transition-all focus-visible:border-cyan-300/50 focus-visible:ring-cyan-400/30"
               />
+
             </div>
 
             {/* Enter End Date */}
             <div>
               <Label
                 htmlFor="event-end-date"
-                className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300"
+                className="mb-1.5 block text-sm font-medium text-cyan-100/85"
               >
                 Enter End Date
-              </Label>
+              </Label>    
               <Input
                 ref={endDateInputRef}
                 id="event-end-date"
                 placeholder="dd/mm/yyyy"
                 value={eventEndDate}
                 onChange={(e) => setEventEndDate(e.target.value)}
-                className="h-11 rounded-[10px]"
+                className="h-11 rounded-[10px] border-cyan-300/20 bg-[#071A33]/70 text-cyan-50 placeholder:text-cyan-100/35 transition-all focus-visible:border-cyan-300/50 focus-visible:ring-cyan-400/30"
               />
+
             </div>
 
             {/* Action buttons (Small: 2 columns full-width, Large: right-aligned) */}
             <div className="grid grid-cols-2 gap-3 pt-2 sm:flex sm:justify-end sm:pt-4">
+              {selectedEvent && canDelete && onDelete && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleDelete}
+                  className="col-span-2 h-11 w-full rounded-[10px] border border-red-400/40 bg-red-500/10 px-5 py-3 text-red-300 hover:bg-red-500/20 hover:text-red-200 sm:col-span-1 sm:w-auto"
+                >
+                  Delete
+                </Button>
+              )}
+              
               <Button
                 type="button"
                 variant="outline"
                 onClick={handleClose}
-                className="h-11 w-full rounded-[10px] px-5 py-3 sm:w-auto"
+                className="h-11 w-full rounded-[10px] border border-white/20 bg-white/5 px-5 py-3 text-white hover:bg-white/10 hover:text-white sm:w-auto"
               >
                 Close
               </Button>
               <Button
                 type="submit"
-                className="h-11 w-full rounded-[10px] px-5 py-3 sm:w-auto"
+                className="h-11 w-full rounded-[10px] border border-white/20 bg-gradient-to-r from-[#2563a6] to-[#347fc0] px-5 py-3 font-semibold text-white shadow-lg shadow-black/20 hover:from-[#347fc0] hover:to-[#4695d5] sm:w-auto"
               >
                 {selectedEvent ? "Save Changes" : "Add Event"}
               </Button>

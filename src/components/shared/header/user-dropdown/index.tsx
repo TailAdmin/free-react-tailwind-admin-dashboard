@@ -1,3 +1,4 @@
+
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -10,6 +11,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown";
+import { useAuth } from "@/contexts";
 import { useChangeLocale, useLocale, useTranslations } from "@/i18n";
 import { getLanguage, languages } from "@/i18n/languages";
 import type { Locale } from "@/i18n/routing";
@@ -31,69 +33,148 @@ export default function UserDropdown() {
   const navigate = useNavigate();
   const changeLocale = useChangeLocale();
   const { pathname } = useLocation();
+  const { user, profile, signOut } = useAuth();
+
   const [isOpen, setIsOpen] = useState(false);
 
   const currentLang = getLanguage(locale);
   const CurrentFlagIcon = currentLang.FlagIcon;
+
+  const roleLabels: Record<string, string> = {
+    super_admin: "Super Admin",
+    pegawai_sains: "Pegawai Sains",
+    pakar_patologi: "Pakar Patologi",
+    staff: "Staff",
+  };
+
+  const displayName =
+    profile?.full_name || user?.email?.split("@")[0] || "Pengguna";
+
+  const roleLabel = profile?.role
+    ? roleLabels[profile.role] || profile.role
+    : "Pengguna";
 
   const handleSelectLanguage = (id: Locale) => {
     changeLocale(id);
     navigate(pathname, { replace: true });
   };
 
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      navigate("/signin", { replace: true });
+    } catch (error) {
+      console.error("Sign out error:", error);
+    }
+  };
+
+  const menuItemClass =
+    "cursor-pointer rounded-lg text-blue-100/80 transition-all hover:bg-cyan-400/10 hover:text-cyan-200 focus:bg-cyan-400/10 focus:text-cyan-200";
+
   return (
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
-      <DropdownMenuTrigger className="dropdown-toggle flex items-center text-gray-700 dark:text-gray-400">
-        <span className="me-3 h-11 w-11 overflow-hidden rounded-lg">
-          <img src="/images/user/owner.png" alt="User" className="size-11" />
+      <DropdownMenuTrigger
+        className={cn(
+          "dropdown-toggle flex items-center rounded-xl border border-transparent px-2 py-1.5 text-blue-100/80 transition-all",
+          "hover:border-cyan-300/20 hover:bg-white/[0.04] hover:text-white",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/40",
+        )}
+      >
+        <span className="me-3 flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-cyan-300/40 bg-[#102642] shadow-[0_0_14px_rgba(34,211,238,0.12)]">
+          <img
+            src={profile?.avatar_url || "/images/user/owner.png"}
+            alt={displayName}
+            className="size-11 rounded-full object-cover"
+          />
         </span>
 
-        <span className="me-1 block text-sm font-medium">Musharof</span>
+        <span className="me-2 hidden text-sm font-semibold text-white sm:block">
+          {displayName}
+        </span>
+
+        <Badge
+          variant="light"
+          color="gray"
+          size="sm"
+          className="hidden border border-cyan-300/20 bg-cyan-400/10 text-cyan-200 sm:inline-flex"
+        >
+          {roleLabel}
+        </Badge>
 
         <ChevronDownIcon
           className={cn(
-            "size-5 text-gray-500 duration-200 dark:text-gray-400",
+            "ms-2 size-5 text-cyan-200/70 transition-transform duration-200",
             isOpen ? "rotate-180" : "rotate-0",
           )}
         />
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" sideOffset={12} className="w-65 p-3">
-        <div className="px-3 py-2">
-          <span className="block text-sm font-medium text-gray-700 dark:text-gray-400">
-            Musharof Chowdhury
+      <DropdownMenuContent
+        align="end"
+        sideOffset={12}
+        className="w-72 border border-cyan-300/20 bg-[#0B203B]/95 p-3 text-blue-100 shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-2xl"
+      >
+        <div className="rounded-xl border border-cyan-300/10 bg-white/[0.04] px-3 py-3">
+          <span className="block text-sm font-semibold text-white">
+            {displayName}
           </span>
-          <span className="mt-0.5 block text-xs text-gray-500 dark:text-gray-400">
-            randomuser@pimjo.com
+
+          <span className="mt-1 block text-xs text-blue-200/60">
+            {user?.email}
           </span>
-        </div>
 
-        <DropdownMenuSeparator />
+          <span className="mt-1 block text-xs text-blue-200/60">
+            {profile?.position || "Jawatan belum ditetapkan"}
+          </span>
 
-        <DropdownMenuItem render={<Link to="/profile" />}>
-          <UserCircleIcon className="size-6" />
-          {t("editProfile")}
-        </DropdownMenuItem>
-
-        <DropdownMenuItem render={<Link to="/profile" />}>
-          <GearIcon className="size-6" />
-          {t("accountSettings")}
-        </DropdownMenuItem>
-
-        <DropdownMenuItem render={<Link to="/profile" />}>
-          <InfoCircleIcon className="size-6" />
-          {t("support")}
-        </DropdownMenuItem>
-
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
-            <GlobeIcon className="size-6" />
-            <span>{t("language")}</span>
+          <div className="mt-3">
             <Badge
               variant="light"
               color="gray"
               size="sm"
-              className="ms-auto me-1 h-auto gap-1.5 border border-gray-200 bg-gray-50 px-2 py-1 text-xs font-medium text-gray-700 text-shadow-none dark:border-gray-800 dark:bg-white/3 dark:text-gray-300 dark:text-shadow-none [&>svg]:size-3.5"
+              className="border border-cyan-300/20 bg-cyan-400/10 text-cyan-200"
+            >
+              {roleLabel}
+            </Badge>
+          </div>
+        </div>
+
+        <DropdownMenuSeparator className="my-2 bg-cyan-300/15" />
+
+        <DropdownMenuItem
+          render={<Link to="/profile" />}
+          className={menuItemClass}
+        >
+          <UserCircleIcon className="size-5 text-cyan-300" />
+          {t("editProfile")}
+        </DropdownMenuItem>
+
+        <DropdownMenuItem
+          render={<Link to="/profile" />}
+          className={menuItemClass}
+        >
+          <GearIcon className="size-5 text-cyan-300" />
+          {t("accountSettings")}
+        </DropdownMenuItem>
+
+        <DropdownMenuItem
+          render={<Link to="/profile" />}
+          className={menuItemClass}
+        >
+          <InfoCircleIcon className="size-5 text-cyan-300" />
+          {t("support")}
+        </DropdownMenuItem>
+
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger className={menuItemClass}>
+            <GlobeIcon className="size-5 text-cyan-300" />
+            <span>{t("language")}</span>
+
+            <Badge
+              variant="light"
+              color="gray"
+              size="sm"
+              className="ms-auto me-1 h-auto gap-1.5 border border-cyan-300/20 bg-cyan-400/10 px-2 py-1 text-xs font-medium text-cyan-200 [&>svg]:size-3.5"
             >
               <span>{currentLang.shortName}</span>
               <CurrentFlagIcon className="size-3.5 shrink-0 overflow-hidden rounded-full" />
@@ -101,7 +182,7 @@ export default function UserDropdown() {
           </DropdownMenuSubTrigger>
 
           <DropdownMenuPortal>
-            <DropdownMenuSubContent className="w-56 p-2">
+            <DropdownMenuSubContent className="w-56 border border-cyan-300/20 bg-[#0B203B]/95 p-2 text-blue-100 shadow-[0_12px_40px_rgba(0,0,0,0.45)] backdrop-blur-2xl">
               {languages.map((language) => {
                 const isSelected = locale === language.id;
                 const FlagIcon = language.FlagIcon;
@@ -111,9 +192,9 @@ export default function UserDropdown() {
                     key={language.id}
                     onClick={() => handleSelectLanguage(language.id)}
                     className={cn(
-                      "flex items-center justify-between gap-2",
+                      "flex cursor-pointer items-center justify-between gap-2 rounded-lg text-blue-100/80 hover:bg-cyan-400/10 hover:text-cyan-200 focus:bg-cyan-400/10 focus:text-cyan-200",
                       isSelected &&
-                        "bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400",
+                        "bg-cyan-400/10 text-cyan-200",
                     )}
                   >
                     <span className="flex items-center gap-2">
@@ -121,10 +202,11 @@ export default function UserDropdown() {
                         className={cn(
                           "size-1.5 shrink-0 rounded-full transition-opacity",
                           isSelected
-                            ? "bg-brand-500 opacity-100 dark:bg-brand-400"
+                            ? "bg-cyan-300 opacity-100"
                             : "opacity-0",
                         )}
                       />
+
                       <FlagIcon className="size-5 shrink-0 overflow-hidden rounded-full" />
                       <span className="truncate">{language.name}</span>
                     </span>
@@ -145,10 +227,14 @@ export default function UserDropdown() {
           </DropdownMenuPortal>
         </DropdownMenuSub>
 
-        <DropdownMenuSeparator />
+        <DropdownMenuSeparator className="my-2 bg-cyan-300/15" />
 
-        <DropdownMenuItem variant="destructive" render={<Link to="/signin" />}>
-          <LogOutIcon />
+        <DropdownMenuItem
+          variant="destructive"
+          onClick={handleSignOut}
+          className="cursor-pointer rounded-lg transition-all hover:bg-red-500/10"
+        >
+          <LogOutIcon className="size-5" />
           {t("signOut")}
         </DropdownMenuItem>
       </DropdownMenuContent>

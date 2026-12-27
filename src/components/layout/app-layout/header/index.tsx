@@ -1,3 +1,4 @@
+
 import NotificationDropdown from "@/components/shared/header/notification-dropdown";
 import ThemeToggleButton from "@/components/shared/header/theme-toggler";
 import UserDropdown from "@/components/shared/header/user-dropdown";
@@ -42,14 +43,14 @@ export default function AppHeader() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 flex w-full shrink-0 border-gray-200 bg-white xl:border-b dark:border-gray-800 dark:bg-gray-900">
+    <header className="sticky top-0 z-50 flex w-full shrink-0 border-b border-cyan-300/15 bg-[#071A33]/90 shadow-[0_4px_25px_rgba(0,0,0,0.25)] backdrop-blur-2xl">
       <div className="flex grow flex-col items-center justify-between xl:flex-row xl:px-6">
         {/* Left side content */}
-        <div className="flex w-full items-center justify-between gap-2 border-b border-gray-200 px-3 py-3 sm:gap-4 xl:justify-normal xl:border-b-0 xl:px-0 xl:py-4 dark:border-gray-800">
+        <div className="flex w-full items-center justify-between gap-2 border-b border-cyan-300/10 px-3 py-3 sm:gap-4 xl:justify-normal xl:border-b-0 xl:px-0 xl:py-4">
           <Button
             variant="outline"
             size="icon"
-            className="text-gray-500 lg:size-11 dark:text-gray-400"
+            className="border border-cyan-300/20 bg-white/[0.04] text-cyan-200 shadow-[0_0_12px_rgba(34,211,238,0.05)] backdrop-blur-xl transition-all hover:border-cyan-300/50 hover:bg-cyan-400/10 hover:text-cyan-300 lg:size-11"
             onClick={toggleSidebar}
             aria-label={t("toggleSidebar")}
           >
@@ -60,17 +61,15 @@ export default function AppHeader() {
             )}
           </Button>
 
-          <Link to="/" className="xl:hidden">
+          <Link to="/" className="flex items-center gap-2 xl:hidden">
             <img
-              className="h-8 w-38.5 dark:hidden"
-              src="/images/logo/logo.svg"
-              alt="Logo"
+              className="h-10 w-10 object-contain"
+              src="/images/logo/logo-anapath.png"
+              alt="AnaPath JPMP"
             />
-            <img
-              className="hidden h-8 w-38.5 dark:block"
-              src="/images/logo/logo-dark.svg"
-              alt="Logo"
-            />
+            <span className="text-sm font-bold tracking-wide text-white">
+              AnaPath <span className="text-cyan-300">JPMP</span>
+            </span>
           </Link>
 
           <Button
@@ -78,7 +77,7 @@ export default function AppHeader() {
             size="icon"
             onClick={toggleApplicationMenu}
             aria-label="Toggle application menu"
-            className="text-gray-700 xl:hidden dark:text-gray-400"
+            className="border border-cyan-300/15 bg-white/[0.03] text-cyan-200 transition-all hover:border-cyan-300/40 hover:bg-cyan-400/10 hover:text-cyan-300 xl:hidden"
           >
             <HorizontalDotsIcon />
           </Button>
@@ -86,22 +85,22 @@ export default function AppHeader() {
           <div className="hidden xl:block">
             <form onSubmit={(e) => e.preventDefault()}>
               <Field className="xl:w-107.5">
-                <InputGroup className="border-gray-200 bg-transparent dark:border-gray-800 dark:bg-white/3">
+                <InputGroup className="border border-cyan-300/20 bg-[#102642]/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] backdrop-blur-xl transition-all focus-within:border-cyan-300/50 focus-within:shadow-[0_0_15px_rgba(34,211,238,0.12)]">
                   <InputGroupAddon align="inline-start">
-                    <SearchIcon className="size-5 text-gray-500 dark:text-gray-400" />
+                    <SearchIcon className="size-5 text-cyan-300/70" />
                   </InputGroupAddon>
                   <InputGroupInput
                     ref={inputRef}
                     type="text"
                     placeholder={t("searchPlaceholder")}
-                    className="text-gray-800 placeholder:text-gray-400 dark:text-white/90 dark:placeholder:text-white/30"
+                    className="text-white placeholder:text-blue-200/40"
                   />
                   <InputGroupAddon align="inline-end">
                     <Badge
                       variant="light"
                       color="gray"
                       size="sm"
-                      className="cursor-pointer gap-0.5 rounded-lg border border-gray-200 bg-gray-50 px-1.75 py-[4.5px] text-xs tracking-[-0.2px] text-gray-500 shadow-none dark:border-gray-800 dark:bg-white/3 dark:text-gray-400"
+                      className="cursor-pointer gap-0.5 rounded-lg border border-cyan-300/20 bg-[#173653]/80 px-1.75 py-[4.5px] text-xs tracking-[-0.2px] text-cyan-100/70 shadow-none"
                     >
                       <span>⌘</span>
                       <span>K</span>
@@ -116,13 +115,12 @@ export default function AppHeader() {
         {/* Right side content */}
         <div
           className={cn(
-            "flex w-full items-center justify-between gap-4 px-5 py-4 shadow-theme-md xl:flex xl:justify-end xl:px-0 xl:shadow-none",
+            "flex w-full items-center justify-between gap-4 border-b border-cyan-300/10 bg-[#0B203B]/50 px-5 py-4 xl:border-0 xl:bg-transparent xl:px-0 xl:shadow-none",
             isApplicationMenuOpen ? "flex" : "hidden",
           )}
         >
           <div className="flex items-center gap-2 2xsm:gap-3">
             <ThemeToggleButton />
-
             <NotificationDropdown />
           </div>
 

@@ -8,7 +8,7 @@ export interface AvatarUploadSectionProps {
   previewAvatarUrl: string;
   fullName?: string;
   fallbackLetter?: string;
-  onAvatarChange: (url: string) => void;
+  onAvatarChange: (file: File, previewUrl: string) => void;
 }
 
 export default function AvatarUploadSection({
@@ -23,7 +23,7 @@ export default function AvatarUploadSection({
     const file = e.target.files?.[0];
     if (file) {
       const url = URL.createObjectURL(file);
-      onAvatarChange(url);
+      onAvatarChange(file, url);
     }
   };
 

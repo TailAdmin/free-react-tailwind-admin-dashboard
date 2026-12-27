@@ -37,7 +37,7 @@ const CalendarViewSelect: React.FC<CalendarViewSelectProps> = ({
           render={
             <button
               type="button"
-              className="group calendar-view-btn flex h-9 w-full min-w-18 items-center justify-center gap-1 rounded-lg border border-gray-300 ps-2.5 pe-1.5 text-xs font-medium text-gray-700 shadow-xs sm:min-w-20 sm:gap-1.5 sm:ps-3 sm:pe-2 sm:text-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-400"
+              className="group calendar-view-btn flex h-9 w-full min-w-18 items-center justify-center gap-1 rounded-lg border border-cyan-300/20 bg-[#102D4B] ps-2.5 pe-1.5 text-xs font-semibold text-cyan-100 shadow-lg shadow-black/20 transition-all hover:border-cyan-300/50 hover:bg-cyan-400/10 sm:min-w-20 sm:gap-1.5 sm:ps-3 sm:pe-2 sm:text-sm"
             />
           }
         >
@@ -49,7 +49,7 @@ const CalendarViewSelect: React.FC<CalendarViewSelectProps> = ({
           align="end"
           side="bottom"
           sideOffset={6}
-          className="calendar-view-menu w-36 max-w-[calc(100vw-32px)] min-w-0 gap-0.5 rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg sm:w-38 dark:border-gray-700 dark:bg-gray-900"
+          className="calendar-view-menu w-36 max-w-[calc(100vw-32px)] min-w-0 gap-0.5 rounded-xl border border-cyan-300/20 bg-[#0B203B] p-1.5 shadow-2xl shadow-black/50 backdrop-blur-2xl sm:w-38"
         >
           {CALENDAR_VIEW_OPTIONS.map((view) => (
             <DropdownMenuItem
@@ -57,9 +57,9 @@ const CalendarViewSelect: React.FC<CalendarViewSelectProps> = ({
               data-view-key={view.key}
               onClick={() => onViewChange(view.key)}
               className={cn(
-                "calendar-view-option w-full rounded-lg px-2.5 py-1.5 text-start text-xs text-gray-700 hover:bg-gray-100 sm:text-sm dark:text-gray-300 dark:hover:bg-white/5",
+                "calendar-view-option w-full rounded-lg px-2.5 py-1.5 text-start text-xs text-cyan-100/80 transition-colors hover:bg-cyan-400/10 hover:text-cyan-200 sm:text-sm",
                 currentView === view.key
-                  ? "bg-gray-100 font-medium dark:bg-white/5"
+                  ? "bg-cyan-400/15 font-semibold text-cyan-200 ring-1 ring-inset ring-cyan-300/20"
                   : "font-normal",
               )}
             >

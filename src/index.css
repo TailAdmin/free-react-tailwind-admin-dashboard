@@ -880,3 +880,36 @@ pre[class*="language-"].line-numbers {
     min-width: 580px;
   }
 }
+/* AnaPath JPMP Custom Cursor */
+@media (pointer: fine) {
+  * {
+    cursor: none !important;
+  }
+}
+  .anapath-cursor {
+    position: fixed;
+    cursor: default !important;
+    top: 0;
+    left: 0;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #67e8f9;
+    border-radius: 50%;
+    background: rgba(34, 211, 238, 0.15);
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.7);
+    pointer-events: none;
+    z-index: 2147483647;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s ease, height 0.2s ease,
+       background 0.2s ease, box-shadow 0.2s ease;
+  }
+
+.anapath-cursor.is-hovering {
+  width: 32px;
+  height: 32px;
+  background: rgba(34, 211, 238, 0.25);
+  border-color: #a5f3fc;
+  box-shadow:
+    0 0 15px rgba(34, 211, 238, 0.9),
+    0 0 30px rgba(34, 211, 238, 0.5);
+}
