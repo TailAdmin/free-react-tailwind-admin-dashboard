@@ -4,11 +4,12 @@ import BlankPageContent from "./index";
 
 export default function BlankPage() {
   return (
-    <div>
+    <div>    
       <PageMeta
-        title="React.js Blank Page | TailAdmin - React.js Admin Dashboard Template"
-        description="This is React.js Blank Page for TailAdmin - React.js Tailwind CSS Admin Dashboard Template"
-      />
+        title="AnaPath JPMP"
+        description="AnaPath JPMP - Anatomical Pathology Department Management System"
+       />
+
       <PageBreadcrumb pageTitle="Blank Page" />
       <BlankPageContent />
     </div>

@@ -66,11 +66,9 @@ export default function PersonalInformationSection({
               {profileData.fullName}
             </h3>
 
-            <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500 sm:text-sm dark:text-gray-400">
-              <span>{profileData.role}</span>
-              <span className="inline-block h-3.5 w-px bg-gray-300 dark:bg-gray-700" />
-              <span>{profileData.location}</span>
-            </div>
+            <div className="text-xs text-gray-500 sm:text-sm dark:text-gray-400">
+            <span>{profileData.role}</span>
+          </div>
           </div>
         </div>
 

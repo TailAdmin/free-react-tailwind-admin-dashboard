@@ -17,38 +17,39 @@ const CalendarEventItem: React.FC<CalendarEventItemProps> = ({ eventInfo }) => {
     { bg: string; dot: string; title: string; time: string }
   > = {
     success: {
-      bg: "border border-green-100 bg-green-50 dark:border-green-500/20 dark:bg-green-500/15",
-      dot: "bg-green-500",
-      title: "text-green-700 dark:text-green-400",
-      time: "text-green-600/80 dark:text-green-400/80",
-    },
+        bg: "border border-emerald-300/25 bg-emerald-400/10 dark:border-emerald-300/25 dark:bg-emerald-400/10",
+        dot: "bg-emerald-300",
+        title: "text-emerald-800 dark:text-emerald-200",
+        time: "text-emerald-700/80 dark:text-emerald-300/80",
+      },
     danger: {
-      bg: "border border-red-100 bg-red-50 dark:border-red-500/20 dark:bg-red-500/15",
-      dot: "bg-red-500",
-      title: "text-red-700 dark:text-red-400",
-      time: "text-red-600/80 dark:text-red-400/80",
-    },
+        bg: "border border-red-300/25 bg-red-400/10 dark:border-red-300/25 dark:bg-red-400/10",
+        dot: "bg-red-300",
+        title: "text-red-800 dark:text-red-200",
+        time: "text-red-700/80 dark:text-red-300/80",
+      },
     primary: {
-      bg: "border border-brand-100 bg-brand-50 dark:border-brand-500/20 dark:bg-brand-500/15",
-      dot: "bg-brand-500",
-      title: "text-brand-700 dark:text-brand-400",
-      time: "text-brand-600/80 dark:text-brand-400/80",
+      bg: "border border-cyan-300/25 bg-cyan-400/10 dark:border-cyan-300/25 dark:bg-cyan-400/10",
+      dot: "bg-cyan-300",
+      title: "text-cyan-800 dark:text-cyan-200",
+      time: "text-cyan-700/80 dark:text-cyan-300/80",
     },
     warning: {
-      bg: "border border-orange-100 bg-orange-50 dark:border-orange-500/20 dark:bg-orange-500/15",
-      dot: "bg-orange-500",
-      title: "text-orange-700 dark:text-orange-400",
-      time: "text-orange-600/80 dark:text-orange-400/80",
+      bg: "border border-amber-300/25 bg-amber-400/10 dark:border-amber-300/25 dark:bg-amber-400/10",
+      dot: "bg-amber-300",
+      title: "text-amber-800 dark:text-amber-200",
+      time: "text-amber-700/80 dark:text-amber-300/80",
     },
     info: {
-      bg: "border border-blue-100 bg-blue-50 dark:border-blue-500/20 dark:bg-blue-500/15",
-      dot: "bg-blue-500",
-      title: "text-blue-700 dark:text-blue-400",
-      time: "text-blue-600/80 dark:text-blue-400/80",
+      bg: "border border-blue-300/25 bg-blue-400/10 dark:border-blue-300/25 dark:bg-blue-400/10",
+      dot: "bg-blue-300",
+      title: "text-blue-800 dark:text-blue-200",
+      time: "text-blue-700/80 dark:text-blue-300/80",
     },
   };
 
-  const colors = colorMap[calendarLevel] ?? colorMap.primary;
+  const colors =
+  colorMap[String(calendarLevel).toLowerCase()] ?? colorMap.success;
   const isTimeGridView =
     !eventInfo.event?.allDay &&
     eventInfo.view?.type &&
@@ -108,11 +109,11 @@ const CalendarEventItem: React.FC<CalendarEventItemProps> = ({ eventInfo }) => {
         )}
       />
       {eventInfo.timeText && (
-        <div className="fc-event-time me-1 p-0 text-[10px] font-normal text-gray-500 sm:me-1.5 sm:text-xs dark:text-gray-400">
+        <div className="fc-event-time me-1 p-0 text-[10px] font-medium text-slate-600 sm:me-1.5 sm:text-xs dark:text-cyan-200/80">
           {eventInfo.timeText}
         </div>
       )}
-      <div className="fc-event-title truncate p-0 text-[11px] font-medium text-gray-700 sm:text-xs dark:text-white">
+      <div className="fc-event-title truncate p-0 text-[11px] font-semibold text-slate-800 sm:text-xs dark:text-cyan-100">
         {eventInfo.event.title || ""}
       </div>
     </div>

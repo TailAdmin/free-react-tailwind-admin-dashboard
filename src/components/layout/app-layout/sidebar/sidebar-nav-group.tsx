@@ -1,3 +1,4 @@
+
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -34,13 +35,21 @@ export default function SidebarNavGroup({
     <SidebarGroup className="p-0">
       <SidebarGroupLabel
         className={cn(
-          "mb-4 flex h-auto p-0 text-xs leading-5 text-gray-400 uppercase",
+          "mb-3 flex h-auto min-h-6 items-center gap-2 px-2 text-[10px] font-bold uppercase leading-5 tracking-[0.18em] text-cyan-200/55",
           !showContent ? "xl:justify-center" : "justify-start",
         )}
       >
-        {showContent ? t(labelKey) : <HorizontalDotsIcon />}
+        {showContent ? (
+          <>
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-300/70 shadow-[0_0_8px_rgba(34,211,238,0.45)]" />
+            {t(labelKey)}
+          </>
+        ) : (
+          <HorizontalDotsIcon className="size-4 text-cyan-300/70" />
+        )}
       </SidebarGroupLabel>
-      <SidebarMenu className="gap-1">
+
+      <SidebarMenu className="gap-1.5">
         {items.map((nav, index) => (
           <SidebarMenuItem
             key={nav.key}

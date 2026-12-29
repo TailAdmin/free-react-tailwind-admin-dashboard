@@ -1,3 +1,4 @@
+
 import { cn } from "@/utils";
 
 export interface SignInHeaderProps {
@@ -7,16 +8,19 @@ export interface SignInHeaderProps {
 }
 
 export default function SignInHeader({
-  title = "Sign In",
-  description = "Enter your email and password to sign in!",
+  title = "Welcome Back",
+  description = "Sign in to your account",
   className,
 }: SignInHeaderProps) {
   return (
-    <div className={cn("mb-5 sm:mb-8", className)}>
-      <h1 className="sm:text-title-md mb-2 text-title-sm font-semibold text-gray-800 dark:text-white/90">
+    <div className={cn("mb-6 text-center", className)}>
+      <h1 className="mb-2 text-2xl font-bold tracking-wide text-white">
         {title}
       </h1>
-      <p className="text-sm text-gray-500 dark:text-gray-400">{description}</p>
+
+      <p className="text-sm text-blue-100/80">
+        {description}
+      </p>
     </div>
   );
 }
